@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edrin J S — AI/DS Student</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0c1622;
+    --ink-2:#121f30;
+    --panel:#16233699;
+    --line:#2a3c52;
+    --salt:#f2ede1;
+    --salt-dim:#c7c2b4;
+    --teal:#4fd1c5;
+    --gold:#e8b95c;
+    --coral:#ff8a65;
+    --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--salt);
+    font-family:'Space Grotesk', sans-serif;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--teal); color:var(--ink);}
+
+  a{color:inherit;}
+
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--teal);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:22px;
+    height:1px;
+    background:var(--teal);
+  }
+
+  /* ---------- Lattice canvas ---------- */
+  #lattice{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    opacity:0.55;
+  }
+  @media (prefers-reduced-motion: reduce){
+    #lattice{display:none;}
+  }
+
+  .wrap{
+    position:relative;
+    z-index:1;
+    max-width:920px;
+    margin:0 auto;
+    padding:0 28px;
+  }
+
+  header.hero{
+    min-height:100svh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding-top:60px;
+    padding-bottom:60px;
+    position:relative;
+  }
+
+  .hero-tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:22px;
+  }
+
+  h1.name{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:clamp(3rem, 10vw, 6.4rem);
+    line-height:0.96;
+    margin:0 0 22px 0;
+    letter-spacing:-0.01em;
+  }
+  h1.name .last{
+    font-style:italic;
+    font-weight:500;
+    color:var(--teal);
+  }
+
+  .hero-sub{
+    font-size:clamp(1rem, 2vw, 1.2rem);
+    color:var(--salt-dim);
+    max-width:540px;
+    line-height:1.6;
+    margin:0 0 34px 0;
+  }
+  .hero-sub strong{color:var(--salt); font-weight:600;}
+
+  .coords{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.78rem;
+    color:var(--salt-dim);
+    display:flex;
+    gap:8px;
+    align-items:baseline;
+    flex-wrap:wrap;
+  }
+  .coords .dot{color:var(--coral);}
+
+  .scroll-hint{
+    position:absolute;
+    bottom:34px;
+    left:28px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.68rem;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    color:var(--salt-dim);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .scroll-hint .bar{
+    width:1px;
+    height:30px;
+    background:linear-gradient(var(--teal), transparent);
+    animation:drip 1.8s ease-in-out infinite;
+  }
+  @keyframes drip{
+    0%{transform:scaleY(0); transform-origin:top;}
+    50%{transform:scaleY(1); transform-origin:top;}
+    50.01%{transform:scaleY(1); transform-origin:bottom;}
+    100%{transform:scaleY(0); transform-origin:bottom;}
+  }
+
+  section{
+    padding:96px 0;
+    border-top:1px solid var(--line);
+  }
+
+  h2.section-title{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:clamp(1.8rem, 4vw, 2.6rem);
+    margin:14px 0 44px 0;
+    letter-spacing:-0.01em;
+  }
+
+  /* ---------- record cards ---------- */
+  .records{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  @media (max-width:680px){
+    .records{grid-template-columns:1fr;}
+  }
+  .record{
+    background:var(--ink-2);
+    padding:30px 28px;
+    position:relative;
+  }
+  .record .tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.68rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--coral);
+    margin-bottom:14px;
+    display:block;
+  }
+  .record h3{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:1.35rem;
+    margin:0 0 8px 0;
+    line-height:1.25;
+  }
+  .record p{
+    color:var(--salt-dim);
+    font-size:0.92rem;
+    line-height:1.6;
+    margin:0;
+  }
+
+  /* ---------- interest / focus block ---------- */
+  .focus-grid{
+    display:grid;
+    grid-template-columns:auto 1fr;
+    gap:20px 28px;
+  }
+  .focus-item{
+    display:contents;
+  }
+  .focus-num{
+    font-family:'JetBrains Mono', monospace;
+    color:var(--teal);
+    font-size:0.85rem;
+    padding-top:4px;
+  }
+  .focus-text h4{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:1.15rem;
+    margin:0 0 6px 0;
+  }
+  .focus-text p{
+    color:var(--salt-dim);
+    font-size:0.92rem;
+    line-height:1.6;
+    margin:0;
+    max-width:560px;
+  }
+
+  .divider-line{
+    height:1px;
+    background:var(--line);
+    margin:22px 0;
+  }
+
+  /* ---------- contact ---------- */
+  .contact-grid{
+    display:grid;
+    gap:1px;
+    grid-template-columns:repeat(3, 1fr);
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  @media (max-width:680px){
+    .contact-grid{grid-template-columns:1fr;}
+  }
+  .contact-cell{
+    background:var(--ink-2);
+    padding:26px 24px;
+    transition:background 0.25s ease;
+  }
+  .contact-cell:hover{background:#1a2a40;}
+  .contact-cell .label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.66rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--gold);
+    display:block;
+    margin-bottom:10px;
+  }
+  .contact-cell .value{
+    font-size:1.02rem;
+    word-break:break-word;
+    font-weight:500;
+  }
+  .contact-cell a{
+    text-decoration:none;
+    border-bottom:1px solid transparent;
+  }
+  .contact-cell a:hover{
+    border-bottom:1px solid var(--teal);
+    color:var(--teal);
+  }
+
+  footer{
+    padding:40px 0 60px 0;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.72rem;
+    color:var(--salt-dim);
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+
+  a:focus-visible, button:focus-visible{
+    outline:2px solid var(--teal);
+    outline-offset:3px;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="lattice"></canvas>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-tag">B.Tech — Artificial Intelligence &amp; Data Science</div>
+    <h1 class="name">EDRIN<br><span class="last">J S</span></h1>
+    <p class="hero-sub">
+      An engineering student who keeps pulling AI models apart to see how they think —
+      <strong>studying, testing, and building</strong> with them for the sheer curiosity of it.
+    </p>
+    <div class="coords">
+      <span>PERIYATHALAI</span><span class="dot">·</span>
+      <span>THOOTHUKUDI DIST</span><span class="dot">·</span>
+      <span>628703</span><span class="dot">·</span>
+      <span>TAMIL NADU, IN</span>
+    </div>
+    <div class="scroll-hint"><span class="bar"></span> SCROLL</div>
+  </header>
+
+  <section id="about">
+    <div class="eyebrow">Record</div>
+    <h2 class="section-title">Where I've studied</h2>
+    <div class="records">
+      <div class="record">
+        <span class="tag">Currently</span>
+        <h3>SIMATS Engineering</h3>
+        <p>Saveetha School of Engineering — pursuing B.Tech in Artificial Intelligence &amp; Data Science, learning to turn data into decisions.</p>
+      </div>
+      <div class="record">
+        <span class="tag">Schooling</span>
+        <h3>VSR International School</h3>
+        <p>CBSE curriculum — the foundation years before engineering, where the questions about how things work first started.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="focus">
+    <div class="eyebrow">Field notes</div>
+    <h2 class="section-title">What I spend my time on</h2>
+    <div class="focus-grid">
+      <div class="focus-item">
+        <div class="focus-num">AI</div>
+        <div class="focus-text">
+          <h4>Exploring AI models</h4>
+          <p>Reading how different models are built, testing what they're good at, and figuring out where they break — hands-on, not just theory.</p>
+        </div>
+      </div>
+      <div class="focus-item">
+        <div class="focus-num">DS</div>
+        <div class="focus-text">
+          <h4>Data &amp; Systems thinking</h4>
+          <p>Coursework in AI/DS at SIMATS, applying it beyond the syllabus — building small experiments to understand concepts properly.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="eyebrow">Reach me</div>
+    <h2 class="section-title">Contact</h2>
+    <div class="contact-grid">
+      <div class="contact-cell">
+        <span class="label">Phone</span>
+        <span class="value"><a href="tel:+918637621968">+91 86376 21968</a></span>
+      </div>
+      <div class="contact-cell">
+        <span class="label">Email</span>
+        <span class="value"><a href="mailto:edrin.js16@gmail.com">edrin.js16@gmail.com</a></span>
+      </div>
+      <div class="contact-cell">
+        <span class="label">Based in</span>
+        <span class="value">Periyathalai, Thoothukudi — 628703</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Edrin J S — AI/DS Student, SIMATS Engineering</span>
+    <span id="year"></span>
+  </footer>
+
+</div>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // ---- Lattice: salt-crystal grid that resolves into a neural node network ----
+  const canvas = document.getElementById('lattice');
+  const ctx = canvas.getContext('2d');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W, H, nodes = [];
+
+  function resize(){
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    buildNodes();
+  }
+
+  function buildNodes(){
+    nodes = [];
+    const cols = Math.max(6, Math.floor(W / 120));
+    const rows = Math.max(6, Math.floor(H / 120));
+    const spacingX = W / cols;
+    const spacingY = H / rows;
+    for(let i=0;i<=cols;i++){
+      for(let j=0;j<=rows;j++){
+        nodes.push({
+          x: i*spacingX + (Math.random()-0.5)*30,
+          y: j*spacingY + (Math.random()-0.5)*30,
+          baseX: i*spacingX,
+          baseY: j*spacingY,
+          phase: Math.random()*Math.PI*2
+        });
+      }
+    }
+  }
+
+  function draw(t){
+    ctx.clearRect(0,0,W,H);
+    const teal = '79, 209, 197';
+    const gold = '232, 185, 92';
+
+    for(const n of nodes){
+      n.x = n.baseX + Math.sin(t*0.0002 + n.phase) * 14;
+      n.y = n.baseY + Math.cos(t*0.00025 + n.phase) * 14;
+    }
+
+    // connections
+    const maxDist = 130;
+    for(let i=0;i<nodes.length;i++){
+      for(let j=i+1;j<nodes.length;j++){
+        const a = nodes[i], b = nodes[j];
+        const dx = a.x-b.x, dy = a.y-b.y;
+        const d = Math.sqrt(dx*dx+dy*dy);
+        if(d < maxDist){
+          const op = (1 - d/maxDist) * 0.16;
+          ctx.strokeStyle = `rgba(${teal}, ${op})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+    }
+    // nodes
+    for(const n of nodes){
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, 1.6, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(${gold}, 0.5)`;
+      ctx.fill();
+    }
+
+    if(!reduceMotion) requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  if(!reduceMotion){
+    requestAnimationFrame(draw);
+  } else {
+    draw(0);
+  }
+</script>
+
+</body>
+</html>
