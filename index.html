@@ -274,6 +274,62 @@
     color:var(--teal);
   }
 
+  /* ---------- elsewhere / links ---------- */
+  .links-list{
+    display:flex;
+    flex-direction:column;
+  }
+  .link-row{
+    display:flex;
+    align-items:center;
+    gap:24px;
+    padding:26px 4px;
+    border-bottom:1px solid var(--line);
+    text-decoration:none;
+    color:var(--salt);
+    transition:padding-left 0.25s ease, color 0.25s ease;
+  }
+  .link-row:first-child{border-top:1px solid var(--line);}
+  .link-row:hover{
+    padding-left:16px;
+    color:var(--teal);
+  }
+  .link-row .idx{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.75rem;
+    color:var(--coral);
+    width:34px;
+    flex-shrink:0;
+  }
+  .link-row .platform{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-weight:500;
+    font-size:1.5rem;
+    flex-shrink:0;
+    width:170px;
+  }
+  .link-row .handle{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.85rem;
+    color:var(--salt-dim);
+    flex:1;
+  }
+  .link-row:hover .handle{color:var(--teal);}
+  .link-row .arrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:1.1rem;
+    transform:rotate(0deg);
+    transition:transform 0.25s ease;
+    flex-shrink:0;
+  }
+  .link-row:hover .arrow{transform:rotate(45deg);}
+  @media (max-width:600px){
+    .link-row{flex-wrap:wrap; gap:6px 24px;}
+    .link-row .platform{width:auto;}
+    .link-row .handle{width:100%; order:3;}
+  }
+
   footer{
     padding:40px 0 60px 0;
     font-family:'JetBrains Mono', monospace;
@@ -348,6 +404,25 @@
           <p>Coursework in AI/DS at SIMATS, applying it beyond the syllabus — building small experiments to understand concepts properly.</p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section id="elsewhere">
+    <div class="eyebrow">Elsewhere</div>
+    <h2 class="section-title">Find me online</h2>
+    <div class="links-list">
+      <a class="link-row" href="https://github.com/Edrin18" target="_blank" rel="noopener">
+        <span class="idx">01</span>
+        <span class="platform">GitHub</span>
+        <span class="handle">github.com/Edrin18</span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="link-row" href="https://leetcode.com/u/Edrin_JS/" target="_blank" rel="noopener">
+        <span class="idx">02</span>
+        <span class="platform">LeetCode</span>
+        <span class="handle">leetcode.com/u/Edrin_JS</span>
+        <span class="arrow">→</span>
+      </a>
     </div>
   </section>
 
